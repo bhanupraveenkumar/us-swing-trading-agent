@@ -1,0 +1,552 @@
+{
+  "eval_start": "2015-10-19",
+  "eval_end": "2026-12-15",
+  "eval_bars": 2806,
+  "base_cap10_risk0.5_subperiods": {
+    "by_entry_date": {
+      "entry<=2020-12-31": {
+        "trades": 166,
+        "pnl": 12772.56,
+        "win_rate_pct": 57.8,
+        "profit_factor": 1.75
+      },
+      "entry>2020-12-31": {
+        "trades": 200,
+        "pnl": 6225.87,
+        "win_rate_pct": 57.0,
+        "profit_factor": 1.22
+      }
+    },
+    "by_equity_curve": {
+      "split_date": "2020-12-31",
+      "equity_at_split": 112396.78,
+      "first_period_return_pct": 12.4,
+      "first_period_max_dd_pct": 3.67,
+      "second_period_return_pct": 5.87,
+      "second_period_max_dd_pct": 5.14
+    }
+  },
+  "grid": {
+    "cap10_risk0.5": {
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "DIA",
+        "IWM"
+      ],
+      "starting_equity": 100000.0,
+      "ending_equity": 118998.44,
+      "return_pct": 19.0,
+      "cagr_pct": 1.57,
+      "max_drawdown_pct": 5.14,
+      "trades": 366,
+      "win_rate_pct": 57.4,
+      "profit_factor": 1.42,
+      "avg_win_usd": 308.37,
+      "avg_loss_usd": -293.33,
+      "avg_holding_days": 14.3,
+      "exit_reasons": {
+        "stop": 151,
+        "target": 37,
+        "time_stop": 41,
+        "trend_exit": 137
+      },
+      "per_symbol": {
+        "SPY": {
+          "trades": 98,
+          "pnl": 3808.1,
+          "win_rate_pct": 52.0
+        },
+        "QQQ": {
+          "trades": 93,
+          "pnl": 8764.19,
+          "win_rate_pct": 62.4
+        },
+        "DIA": {
+          "trades": 95,
+          "pnl": 2653.54,
+          "win_rate_pct": 56.8
+        },
+        "IWM": {
+          "trades": 80,
+          "pnl": 3772.61,
+          "win_rate_pct": 58.8
+        }
+      },
+      "sizing_binding": {
+        "cap_bound": 349,
+        "risk_bound": 17,
+        "cash_bound": 0,
+        "blocked_no_cash": 0,
+        "blocked_max_positions": 0,
+        "skipped_entry_at_or_below_stop": 3
+      },
+      "position_count_days": {
+        "0": 851,
+        "1": 404,
+        "2": 402,
+        "3": 583,
+        "4": 566
+      },
+      "max_concurrent_positions": 4,
+      "avg_gross_exposure_pct": 18.4,
+      "max_gross_exposure_pct": 41.0,
+      "pct_days_any_position": 69.7,
+      "risk_rule_diagnostics": {
+        "kill_switch_pct": 5.0,
+        "first_kill_switch_date": "2023-03-09",
+        "daily_loss_limit_pct": 1.0,
+        "days_close_to_close_at_or_beyond_daily_limit": 1,
+        "worst_day_close_to_close_pct": -1.39
+      }
+    },
+    "cap10_risk1": {
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "DIA",
+        "IWM"
+      ],
+      "starting_equity": 100000.0,
+      "ending_equity": 119299.14,
+      "return_pct": 19.3,
+      "cagr_pct": 1.6,
+      "max_drawdown_pct": 5.13,
+      "trades": 366,
+      "win_rate_pct": 57.4,
+      "profit_factor": 1.42,
+      "avg_win_usd": 312.84,
+      "avg_loss_usd": -297.42,
+      "avg_holding_days": 14.3,
+      "exit_reasons": {
+        "stop": 151,
+        "target": 37,
+        "time_stop": 41,
+        "trend_exit": 137
+      },
+      "per_symbol": {
+        "SPY": {
+          "trades": 98,
+          "pnl": 3843.18,
+          "win_rate_pct": 52.0
+        },
+        "QQQ": {
+          "trades": 93,
+          "pnl": 9123.02,
+          "win_rate_pct": 62.4
+        },
+        "DIA": {
+          "trades": 95,
+          "pnl": 2591.19,
+          "win_rate_pct": 56.8
+        },
+        "IWM": {
+          "trades": 80,
+          "pnl": 3741.74,
+          "win_rate_pct": 58.8
+        }
+      },
+      "sizing_binding": {
+        "cap_bound": 366,
+        "risk_bound": 0,
+        "cash_bound": 0,
+        "blocked_no_cash": 0,
+        "blocked_max_positions": 0,
+        "skipped_entry_at_or_below_stop": 3
+      },
+      "position_count_days": {
+        "0": 851,
+        "1": 404,
+        "2": 402,
+        "3": 583,
+        "4": 566
+      },
+      "max_concurrent_positions": 4,
+      "avg_gross_exposure_pct": 18.6,
+      "max_gross_exposure_pct": 41.4,
+      "pct_days_any_position": 69.7,
+      "risk_rule_diagnostics": {
+        "kill_switch_pct": 5.0,
+        "first_kill_switch_date": "2023-03-09",
+        "daily_loss_limit_pct": 1.0,
+        "days_close_to_close_at_or_beyond_daily_limit": 1,
+        "worst_day_close_to_close_pct": -1.39
+      }
+    },
+    "cap20_risk0.5": {
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "DIA",
+        "IWM"
+      ],
+      "starting_equity": 100000.0,
+      "ending_equity": 134175.01,
+      "return_pct": 34.18,
+      "cagr_pct": 2.68,
+      "max_drawdown_pct": 6.83,
+      "trades": 366,
+      "win_rate_pct": 57.4,
+      "profit_factor": 1.43,
+      "avg_win_usd": 540.71,
+      "avg_loss_usd": -508.81,
+      "avg_holding_days": 14.3,
+      "exit_reasons": {
+        "stop": 151,
+        "target": 37,
+        "time_stop": 41,
+        "trend_exit": 137
+      },
+      "per_symbol": {
+        "SPY": {
+          "trades": 98,
+          "pnl": 6918.1,
+          "win_rate_pct": 52.0
+        },
+        "QQQ": {
+          "trades": 93,
+          "pnl": 14724.49,
+          "win_rate_pct": 62.4
+        },
+        "DIA": {
+          "trades": 95,
+          "pnl": 6513.8,
+          "win_rate_pct": 56.8
+        },
+        "IWM": {
+          "trades": 80,
+          "pnl": 6018.62,
+          "win_rate_pct": 58.8
+        }
+      },
+      "sizing_binding": {
+        "cap_bound": 163,
+        "risk_bound": 203,
+        "cash_bound": 0,
+        "blocked_no_cash": 0,
+        "blocked_max_positions": 0,
+        "skipped_entry_at_or_below_stop": 3
+      },
+      "position_count_days": {
+        "0": 851,
+        "1": 404,
+        "2": 402,
+        "3": 583,
+        "4": 566
+      },
+      "max_concurrent_positions": 4,
+      "avg_gross_exposure_pct": 30.6,
+      "max_gross_exposure_pct": 80.2,
+      "pct_days_any_position": 69.7,
+      "risk_rule_diagnostics": {
+        "kill_switch_pct": 5.0,
+        "first_kill_switch_date": "2016-05-06",
+        "daily_loss_limit_pct": 1.0,
+        "days_close_to_close_at_or_beyond_daily_limit": 21,
+        "worst_day_close_to_close_pct": -2.34
+      }
+    },
+    "cap20_risk1": {
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "DIA",
+        "IWM"
+      ],
+      "starting_equity": 100000.0,
+      "ending_equity": 140333.49,
+      "return_pct": 40.33,
+      "cagr_pct": 3.09,
+      "max_drawdown_pct": 10.12,
+      "trades": 366,
+      "win_rate_pct": 57.4,
+      "profit_factor": 1.39,
+      "avg_win_usd": 678.3,
+      "avg_loss_usd": -654.55,
+      "avg_holding_days": 14.3,
+      "exit_reasons": {
+        "stop": 151,
+        "target": 37,
+        "time_stop": 41,
+        "trend_exit": 137
+      },
+      "per_symbol": {
+        "SPY": {
+          "trades": 98,
+          "pnl": 8285.89,
+          "win_rate_pct": 52.0
+        },
+        "QQQ": {
+          "trades": 93,
+          "pnl": 18454.99,
+          "win_rate_pct": 62.4
+        },
+        "DIA": {
+          "trades": 95,
+          "pnl": 5627.63,
+          "win_rate_pct": 56.8
+        },
+        "IWM": {
+          "trades": 80,
+          "pnl": 7964.98,
+          "win_rate_pct": 58.8
+        }
+      },
+      "sizing_binding": {
+        "cap_bound": 349,
+        "risk_bound": 17,
+        "cash_bound": 0,
+        "blocked_no_cash": 0,
+        "blocked_max_positions": 0,
+        "skipped_entry_at_or_below_stop": 3
+      },
+      "position_count_days": {
+        "0": 851,
+        "1": 404,
+        "2": 402,
+        "3": 583,
+        "4": 566
+      },
+      "max_concurrent_positions": 4,
+      "avg_gross_exposure_pct": 36.9,
+      "max_gross_exposure_pct": 81.3,
+      "pct_days_any_position": 69.7,
+      "risk_rule_diagnostics": {
+        "kill_switch_pct": 5.0,
+        "first_kill_switch_date": "2016-04-28",
+        "daily_loss_limit_pct": 1.0,
+        "days_close_to_close_at_or_beyond_daily_limit": 40,
+        "worst_day_close_to_close_pct": -2.78
+      }
+    },
+    "cap30_risk0.5": {
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "DIA",
+        "IWM"
+      ],
+      "starting_equity": 100000.0,
+      "ending_equity": 137611.82,
+      "return_pct": 37.61,
+      "cagr_pct": 2.91,
+      "max_drawdown_pct": 7.66,
+      "trades": 366,
+      "win_rate_pct": 57.4,
+      "profit_factor": 1.42,
+      "avg_win_usd": 607.29,
+      "avg_loss_usd": -576.4,
+      "avg_holding_days": 14.3,
+      "exit_reasons": {
+        "stop": 151,
+        "target": 37,
+        "time_stop": 41,
+        "trend_exit": 137
+      },
+      "per_symbol": {
+        "SPY": {
+          "trades": 98,
+          "pnl": 7023.5,
+          "win_rate_pct": 52.0
+        },
+        "QQQ": {
+          "trades": 93,
+          "pnl": 16782.97,
+          "win_rate_pct": 62.4
+        },
+        "DIA": {
+          "trades": 95,
+          "pnl": 7960.57,
+          "win_rate_pct": 56.8
+        },
+        "IWM": {
+          "trades": 80,
+          "pnl": 5844.78,
+          "win_rate_pct": 58.8
+        }
+      },
+      "sizing_binding": {
+        "cap_bound": 59,
+        "risk_bound": 295,
+        "cash_bound": 12,
+        "blocked_no_cash": 0,
+        "blocked_max_positions": 0,
+        "skipped_entry_at_or_below_stop": 3
+      },
+      "position_count_days": {
+        "0": 851,
+        "1": 404,
+        "2": 402,
+        "3": 583,
+        "4": 566
+      },
+      "max_concurrent_positions": 4,
+      "avg_gross_exposure_pct": 33.9,
+      "max_gross_exposure_pct": 100.0,
+      "pct_days_any_position": 69.7,
+      "risk_rule_diagnostics": {
+        "kill_switch_pct": 5.0,
+        "first_kill_switch_date": "2016-05-03",
+        "daily_loss_limit_pct": 1.0,
+        "days_close_to_close_at_or_beyond_daily_limit": 23,
+        "worst_day_close_to_close_pct": -2.33
+      }
+    },
+    "cap30_risk1": {
+      "symbols": [
+        "SPY",
+        "QQQ",
+        "DIA",
+        "IWM"
+      ],
+      "starting_equity": 100000.0,
+      "ending_equity": 154155.49,
+      "return_pct": 54.16,
+      "cagr_pct": 3.96,
+      "max_drawdown_pct": 12.4,
+      "trades": 366,
+      "win_rate_pct": 57.4,
+      "profit_factor": 1.4,
+      "avg_win_usd": 908.15,
+      "avg_loss_usd": -875.35,
+      "avg_holding_days": 14.3,
+      "exit_reasons": {
+        "stop": 151,
+        "target": 37,
+        "time_stop": 41,
+        "trend_exit": 137
+      },
+      "per_symbol": {
+        "SPY": {
+          "trades": 98,
+          "pnl": 12337.4,
+          "win_rate_pct": 52.0
+        },
+        "QQQ": {
+          "trades": 93,
+          "pnl": 19882.83,
+          "win_rate_pct": 62.4
+        },
+        "DIA": {
+          "trades": 95,
+          "pnl": 9026.23,
+          "win_rate_pct": 56.8
+        },
+        "IWM": {
+          "trades": 80,
+          "pnl": 12909.03,
+          "win_rate_pct": 58.8
+        }
+      },
+      "sizing_binding": {
+        "cap_bound": 221,
+        "risk_bound": 81,
+        "cash_bound": 64,
+        "blocked_no_cash": 0,
+        "blocked_max_positions": 0,
+        "skipped_entry_at_or_below_stop": 3
+      },
+      "position_count_days": {
+        "0": 851,
+        "1": 404,
+        "2": 402,
+        "3": 583,
+        "4": 566
+      },
+      "max_concurrent_positions": 4,
+      "avg_gross_exposure_pct": 47.7,
+      "max_gross_exposure_pct": 100.0,
+      "pct_days_any_position": 69.7,
+      "risk_rule_diagnostics": {
+        "kill_switch_pct": 5.0,
+        "first_kill_switch_date": "2015-12-31",
+        "daily_loss_limit_pct": 1.0,
+        "days_close_to_close_at_or_beyond_daily_limit": 80,
+        "worst_day_close_to_close_pct": -3.54
+      }
+    }
+  },
+  "qqq_only_cap10_risk0.5": {
+    "symbols": [
+      "QQQ"
+    ],
+    "starting_equity": 100000.0,
+    "ending_equity": 108600.41,
+    "return_pct": 8.6,
+    "cagr_pct": 0.74,
+    "max_drawdown_pct": 1.98,
+    "trades": 93,
+    "win_rate_pct": 62.4,
+    "profit_factor": 1.77,
+    "avg_win_usd": 340.61,
+    "avg_loss_usd": -318.71,
+    "avg_holding_days": 14.5,
+    "exit_reasons": {
+      "stop": 35,
+      "target": 12,
+      "time_stop": 8,
+      "trend_exit": 38
+    },
+    "per_symbol": {
+      "QQQ": {
+        "trades": 93,
+        "pnl": 8600.41,
+        "win_rate_pct": 62.4
+      }
+    },
+    "sizing_binding": {
+      "cap_bound": 84,
+      "risk_bound": 9,
+      "cash_bound": 0,
+      "blocked_no_cash": 0,
+      "blocked_max_positions": 0,
+      "skipped_entry_at_or_below_stop": 0
+    },
+    "position_count_days": {
+      "0": 1455,
+      "1": 1351
+    },
+    "max_concurrent_positions": 1,
+    "avg_gross_exposure_pct": 4.7,
+    "max_gross_exposure_pct": 11.1,
+    "pct_days_any_position": 48.1,
+    "risk_rule_diagnostics": {
+      "kill_switch_pct": 5.0,
+      "first_kill_switch_date": null,
+      "daily_loss_limit_pct": 1.0,
+      "days_close_to_close_at_or_beyond_daily_limit": 0,
+      "worst_day_close_to_close_pct": -0.39
+    }
+  },
+  "benchmarks": {
+    "40pct_spy_60pct_cash": {
+      "weights": {
+        "SPY": 0.4
+      },
+      "cash_weight": 0.6,
+      "starting_equity": 100000.0,
+      "ending_equity": 222001.06,
+      "return_pct": 122.0,
+      "cagr_pct": 7.42,
+      "max_drawdown_pct": 18.44,
+      "start_date": "2015-10-19",
+      "end_date": "2026-12-15"
+    },
+    "10pct_each_etf_60pct_cash": {
+      "weights": {
+        "SPY": 0.1,
+        "QQQ": 0.1,
+        "DIA": 0.1,
+        "IWM": 0.1
+      },
+      "cash_weight": 0.6,
+      "starting_equity": 100000.0,
+      "ending_equity": 223002.63,
+      "return_pct": 123.0,
+      "cagr_pct": 7.47,
+      "max_drawdown_pct": 18.92,
+      "start_date": "2015-10-19",
+      "end_date": "2026-12-15"
+    }
+  }
+}
