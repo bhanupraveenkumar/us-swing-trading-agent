@@ -1,7 +1,7 @@
 # US Swing Trading Agent (Paper-First)
 
 A risk-first swing-trading agent for US stocks/ETFs, built for Bhanupraveen.
-**Status: v1 with local runner. Paper trading only. No live orders.**
+**Status: v1.1 robustness upgrade. Paper trading only. No live orders.**
 To run it on your own computer, follow `SETUP_LOCAL.md`.
 
 ## Honest expectations
@@ -65,3 +65,31 @@ Exits:
 cd us-swing-trading-agent
 python3 -m unittest discover -s tests -v
 ```
+
+## v1.1 robustness upgrade (28 Dec 2026)
+
+Strategy and risk parameters unchanged. What changed:
+
+- Safe retries: only GET requests retry (429/5xx/network, 1s/2s/4s
+  backoff). POST orders and DELETE are never blind-retried, so a
+  retry can never duplicate an order.
+- Graceful order rejection: if Alpaca rejects an order (for example
+  `suspend_trade` ON, code 40310000), the run prints a plain-English
+  reason + fix hint, journals `order_rejected`, and continues with
+  the other symbols instead of crashing with a traceback.
+- Duplicate-order guard (verified): symbols with an open order are
+  skipped, and client_order_id is `swing-<SYMBOL>-<date>`.
+- Market holiday / early-close note from Alpaca's calendar API.
+- Optional alerts: set `ALERT_WEBHOOK_URL` to a Slack/Discord-style
+  webhook to get entry/exit/error messages. Off by default; no keys
+  are ever sent.
+- Version banner printed at startup: `US Swing Trading Agent v1.1.0`.
+
+### Upgrading an existing install (keep your history)
+
+1. Unzip the new package to a NEW folder.
+2. Copy `journal.jsonl` and `state.json` from your old agent folder
+   into the new folder (this preserves trade history, peak equity
+   and entry records). Copy `config.json` too if you made one.
+3. Run `START_PAPER_ORDERS.bat` from the new folder as usual.
+   First line should read `US Swing Trading Agent v1.1.0 (Alpaca PAPER only)`.

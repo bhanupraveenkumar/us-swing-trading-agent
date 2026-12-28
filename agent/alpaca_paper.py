@@ -9,6 +9,7 @@ import json
 import os
 import urllib.error
 import urllib.parse
+import time
 import urllib.request
 from datetime import date, timedelta
 
@@ -17,7 +18,64 @@ DATA_BASE_URL = "https://data.alpaca.markets"
 
 
 class AlpacaError(RuntimeError):
-    pass
+    """Alpaca API error with plain-English explanation.
+
+    Attributes: status (HTTP code or None), code (Alpaca error code),
+    message (Alpaca's message text).
+    """
+
+    def __init__(self, text, status=None, code=None, message=""):
+        super().__init__(text)
+        self.status = status
+        self.code = code
+        self.message = message or text
+
+    def explain(self):
+        """Human-readable reason + fix hint. Never includes keys."""
+        m = (self.message or "").lower()
+        if "rejected by user request" in m or "suspend_trade" in m:
+            return ("Your Alpaca paper account has trading suspended "
+                    "(suspend_trade is ON), so Alpaca rejects all new "
+                    "orders. Fix: turn suspend_trade off in account "
+                    "configurations (FIX_SUSPEND_TRADE.bat or dashboard), "
+                    "then re-run. No order was placed.")
+        if "client_order_id" in m and "unique" in m:
+            return ("An order with today's ID already exists, so this is "
+                    "a duplicate submission. Fix: check open orders in "
+                    "Alpaca; do not re-submit. No new order was placed.")
+        if "insufficient buying power" in m or "insufficient balance" in m:
+            return ("Not enough buying power for this order. Fix: check "
+                    "open orders/positions tying up funds. "
+                    "No order was placed.")
+        if "wash trade" in m:
+            return ("Alpaca flagged a possible wash trade against an "
+                    "existing open order. Fix: wait for/cancel the "
+                    "conflicting open order, then re-run next day.")
+        if "not authorized" in m or "unauthorized" in m or self.status == 401:
+            return ("Alpaca rejected the keys. Fix: use PAPER keys from "
+                    "the Paper Trading dashboard (Key ID starts PK), "
+                    "paste carefully with right-click.")
+        if self.status == 429:
+            return ("Alpaca rate limit hit. Fix: wait a minute and "
+                    "re-run once; do not loop.")
+        if self.status and self.status >= 500:
+            return ("Alpaca server error. Fix: wait and re-run later; "
+                    "check open orders first in case anything went through.")
+        return (f"Alpaca rejected the request: {self.message}. "
+                "No order was placed by this call; check open orders "
+                "before re-running.")
+
+
+def _parse_error(status, path, detail):
+    code, message = None, detail
+    try:
+        parsed = json.loads(detail)
+        code = parsed.get("code")
+        message = parsed.get("message") or detail
+    except (ValueError, AttributeError):
+        pass
+    return AlpacaError(f"Alpaca HTTP {status} on {path}: {detail}",
+                       status=status, code=code, message=message)
 
 
 def _orders_enabled():
@@ -36,29 +94,47 @@ class AlpacaPaperClient:
                 "as environment variables. See SETUP_LOCAL.md."
             )
 
-    def _request(self, method, base_url, path, body=None, params=None):
+    # Only idempotent GETs are retried. POST /orders and DELETE are
+    # NEVER blind-retried: a retry could duplicate an order that
+    # actually went through.
+    RETRYABLE_GET_STATUS = {429, 500, 502, 503, 504}
+    MAX_GET_RETRIES = 3
+
+    def _request(self, method, base_url, path, body=None, params=None,
+                 _sleep=time.sleep):
         url = base_url + path
         if params:
             url += "?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(
-            url,
-            method=method,
-            data=json.dumps(body).encode() if body else None,
-            headers={
-                "APCA-API-KEY-ID": self.key,
-                "APCA-API-SECRET-KEY": self.secret,
-                "Content-Type": "application/json",
-            },
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                raw = resp.read().decode()
-                return json.loads(raw) if raw else {}
-        except urllib.error.HTTPError as e:
-            detail = e.read().decode(errors="replace")[:500]
-            raise AlpacaError(f"Alpaca HTTP {e.code} on {path}: {detail}") from e
-        except urllib.error.URLError as e:
-            raise AlpacaError(f"Network error calling Alpaca {path}: {e}") from e
+        attempts = self.MAX_GET_RETRIES + 1 if method == "GET" else 1
+        last_error = None
+        for attempt in range(attempts):
+            req = urllib.request.Request(
+                url,
+                method=method,
+                data=json.dumps(body).encode() if body else None,
+                headers={
+                    "APCA-API-KEY-ID": self.key,
+                    "APCA-API-SECRET-KEY": self.secret,
+                    "Content-Type": "application/json",
+                },
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    raw = resp.read().decode()
+                    return json.loads(raw) if raw else {}
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")[:500]
+                last_error = _parse_error(e.code, path, detail)
+                if method != "GET" or e.code not in self.RETRYABLE_GET_STATUS:
+                    raise last_error from e
+            except urllib.error.URLError as e:
+                last_error = AlpacaError(
+                    f"Network error calling Alpaca {path}: {e}")
+                if method != "GET":
+                    raise last_error from e
+            if attempt < attempts - 1:
+                _sleep(2 ** attempt)  # 1s, 2s, 4s backoff, GET only
+        raise last_error
 
     # --- read-only -------------------------------------------------------
     def account(self):
@@ -66,6 +142,11 @@ class AlpacaPaperClient:
 
     def clock(self):
         return self._request("GET", PAPER_BASE_URL, "/v2/clock")
+
+    def calendar(self, start, end):
+        """Trading days between start/end (ISO dates). Empty = holiday."""
+        return self._request("GET", PAPER_BASE_URL, "/v2/calendar",
+                             params={"start": start, "end": end})
 
     def positions(self):
         return self._request("GET", PAPER_BASE_URL, "/v2/positions")

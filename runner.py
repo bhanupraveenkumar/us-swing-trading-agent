@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 import sys
+import urllib.request
 from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "agent"))
@@ -25,6 +26,7 @@ from strategy import Bar, entry_signal, sma
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_PATH = os.path.join(BASE_DIR, "state.json")
 JOURNAL_PATH = os.path.join(BASE_DIR, "journal.jsonl")
+VERSION = "1.1.0"  # robustness upgrade; strategy/risk unchanged
 
 
 def load_config():
@@ -55,6 +57,47 @@ def journal(event, **fields):
         f.write(json.dumps(record) + "\n")
 
 
+def send_alert(event, text):
+    """Optional webhook alert. Off unless ALERT_WEBHOOK_URL is set.
+
+    Works with Slack/Discord-style webhooks accepting {"text": ...}.
+    Alert failures never break the run. No keys are ever sent.
+    """
+    url = os.environ.get("ALERT_WEBHOOK_URL")
+    if not url:
+        return False
+    try:
+        req = urllib.request.Request(
+            url, method="POST",
+            data=json.dumps({"text": text, "event": event,
+                             "source": "us-swing-trading-agent"}).encode(),
+            headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=5):
+            return True
+    except Exception:
+        return False
+
+
+def market_day_note(client, clock):
+    """Holiday / early-close note from Alpaca calendar. Best effort."""
+    today = str(clock.get("timestamp", ""))[:10]
+    if not today:
+        return None
+    try:
+        days = client.calendar(today, today)
+    except Exception:
+        return None
+    if not days:
+        return (f"Note: {today} is not a US trading day "
+                f"(weekend or market holiday). Next open: "
+                f"{clock.get('next_open')}. Signals use the last "
+                f"completed close; orders queue for next open.")
+    close = str(days[0].get("close", ""))
+    if close and close < "16:00":
+        return f"Note: early market close today at {close} ET."
+    return None
+
+
 def to_bars(rows, drop_date=None):
     bars = []
     for r in rows:
@@ -74,6 +117,7 @@ def main():
                         help="actually place PAPER orders (default: dry run)")
     args = parser.parse_args()
 
+    print(f"US Swing Trading Agent v{VERSION} (Alpaca PAPER only)")
     cfg = load_config()
     if cfg.get("mode") != "paper":
         raise SystemExit('Config mode must be "paper". Live mode is not supported.')
@@ -93,6 +137,9 @@ def main():
           f"equity=${equity:,.2f} buying_power=${float(account['buying_power']):,.2f}")
     print(f"Market open: {clock.get('is_open')} "
           f"(next open {clock.get('next_open')}, next close {clock.get('next_close')})")
+    note = market_day_note(client, clock)
+    if note:
+        print(note)
     if args.check:
         print("Connection OK. No orders placed.")
         return 0
@@ -157,12 +204,22 @@ def main():
                 journal("exit_signal", symbol=symbol, reason=reason,
                         execute=execute)
                 if execute:
-                    for o in open_orders:
-                        if o["symbol"] == symbol:
-                            client.cancel_order(o["id"])
-                    client.close_position(symbol)
+                    try:
+                        for o in open_orders:
+                            if o["symbol"] == symbol:
+                                client.cancel_order(o["id"])
+                        client.close_position(symbol)
+                    except AlpacaError as e:
+                        print(f"  EXIT FAILED for {symbol}: {e.explain()}")
+                        journal("exit_failed", symbol=symbol,
+                                reason=reason, error=str(e))
+                        send_alert("error",
+                                   f"Exit failed {symbol}: {e.explain()}")
+                        continue
                     del state["entries"][symbol]
                     journal("exit_submitted", symbol=symbol, reason=reason)
+                    send_alert("exit",
+                               f"Paper exit {symbol} ({reason})")
             continue
 
         if symbol in symbols_with_orders:
@@ -189,9 +246,19 @@ def main():
                 entry_ref=entry_price, stop=stop, target=target,
                 execute=execute)
         if execute:
-            order = client.submit_bracket_buy(
-                symbol, qty, stop, target,
-                client_order_id=f"swing-{symbol}-{today}")
+            try:
+                order = client.submit_bracket_buy(
+                    symbol, qty, stop, target,
+                    client_order_id=f"swing-{symbol}-{today}")
+            except AlpacaError as e:
+                # Rejection (e.g. suspend_trade) must not crash the run
+                # or block other symbols. No blind retry of POST orders.
+                print(f"{symbol}: ORDER REJECTED - {e.explain()}")
+                journal("order_rejected", symbol=symbol, qty=qty,
+                        error=str(e), code=e.code)
+                send_alert("error",
+                           f"Paper order rejected {symbol}: {e.explain()}")
+                continue
             state["entries"][symbol] = {
                 "entry_date": today, "entry_price": entry_price,
                 "stop": stop, "target": target, "qty": qty,
@@ -199,6 +266,10 @@ def main():
             }
             journal("entry_submitted", symbol=symbol, qty=qty,
                     order_id=order.get("id"))
+            print(f"{symbol}: paper order submitted (id={order.get('id')})")
+            send_alert("entry",
+                       f"Paper entry {symbol} qty={qty} stop={stop} "
+                       f"target={target}")
 
     save_state(state)
     print("Done. Journal:", JOURNAL_PATH)
